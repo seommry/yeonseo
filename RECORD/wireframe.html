@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>음악 아카이빙 서비스 | Low-fi Wireframe</title>
+<style>
+  :root{--ink:#171717;--gray:#676767;--line:#d4d4d4;--base:#f1f1f1;--soft:#f7f7f7;--white:#fff}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.025em}
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:not-allowed;opacity:.45}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #111;outline-offset:2px}
+  .document-head{padding:28px max(24px,calc((100vw - 1450px)/2));border-bottom:1px solid var(--line);background:var(--white)}
+  .eyebrow{font-size:11px;letter-spacing:.07em;font-weight:700;color:var(--gray);margin:0 0 9px}
+  .document-head h1{font-size:23px;font-weight:750;letter-spacing:-.05em;margin:0 0 8px}
+  .document-head p:last-child{font-size:13px;color:var(--gray);line-height:1.6;margin:0}
+  .workspace{padding:28px 24px 36px;overflow-x:auto;overscroll-behavior-x:contain}
+  .frames{display:flex;align-items:flex-start;gap:24px;width:max-content;margin:0 auto}
+  .frame{width:342px;flex:0 0 342px;scroll-margin-inline:24px}
+  .frame-caption{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;gap:8px;font-size:12px}
+  .frame-caption strong{font-size:13px}
+  .frame-caption span{color:var(--gray)}
+  .phone{width:342px;height:726px;background:var(--white);border:1px solid #a8a8a8;display:flex;flex-direction:column;overflow:hidden}
+  .screen-bar{height:57px;flex:0 0 57px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line)}
+  .screen-bar strong{font-size:15px;font-weight:750}
+  .screen-bar .bar-right{margin-left:auto}
+  .back{display:flex;align-items:center;justify-content:center;width:29px;height:32px;background:none;border:none;font-size:25px;padding:0;color:var(--ink);line-height:1}
+  .screen-main{flex:1;overflow:auto;padding:23px 20px 28px}
+  .screen-main.with-footer{padding-bottom:16px}
+  .screen-main h2{font-size:23px;letter-spacing:-.05em;line-height:1.35;margin:0 0 9px}
+  .screen-main h3{font-size:15px;margin:0}
+  .subtext{font-size:12px;line-height:1.55;color:var(--gray);margin:0}
+  .section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:29px 0 13px}
+  .section-heading h3{margin:0;font-size:15px}
+  .text-link{color:var(--ink);border:0;background:none;font-size:12px;text-decoration:underline;padding:5px 0}
+  .primary{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:46px;border:1px solid var(--ink);background:var(--ink);color:var(--white);font-size:13px;font-weight:700;padding:11px 13px}
+  .secondary{display:flex;justify-content:center;align-items:center;gap:7px;min-height:39px;padding:7px 12px;border:1px solid var(--ink);background:var(--white);color:var(--ink);font-size:12px;font-weight:650}
+  .small-button{padding:8px 11px;min-height:33px;font-size:11px;border:1px solid var(--ink);background:white;font-weight:650}
+  .small-button.solid{color:white;background:var(--ink)}
+  .hero{padding:10px 0 8px}
+  .hero h2{font-size:25px;margin:0 0 11px}
+  .hero .primary{margin-top:20px}
+  .image-x{background:var(--soft);border:1px solid #bdbdbd;position:relative;overflow:hidden;flex:none}
+  .image-x:before,.image-x:after{content:"";position:absolute;width:145%;height:1px;background:#b5b5b5;left:50%;top:50%;transform-origin:center}
+  .image-x:before{transform:translate(-50%,-50%) rotate(45deg)}
+  .image-x:after{transform:translate(-50%,-50%) rotate(-45deg)}
+  .recents{display:flex;flex-direction:column}
+  .recent{display:flex;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:white;padding:11px 0;text-align:left;color:var(--ink)}
+  .recent .image-x{height:65px;width:65px}
+  .recent strong,.track-name{display:block;font-size:13px;margin-bottom:6px;font-weight:750}
+  .recent small,.item-meta{display:block;font-size:11px;color:var(--gray)}
+  .tabbar{height:62px;flex:0 0 62px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;background:white}
+  .tab{border:0;background:white;color:var(--gray);font-size:12px;font-weight:600;display:flex;gap:7px;flex-direction:column;align-items:center;justify-content:center}
+  .tab.active{color:var(--ink);font-weight:800}
+  .tab-symbol{font-size:17px;line-height:1}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:22px}
+  .page-head h2{margin:0 0 5px}
+  .collection-grid{display:grid;grid-template-columns:1fr 1fr;gap:19px 12px}
+  .collection-card{padding:0;border:none;background:white;color:var(--ink);text-align:left;min-width:0}
+  .collection-card .image-x{display:block;width:100%;aspect-ratio:1/1;margin-bottom:9px}
+  .collection-card strong{display:block;font-size:13px;font-weight:750;margin:0 0 4px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .collection-card small{font-size:11px;color:var(--gray)}
+  .field{margin-top:18px}
+  .field label,.field-title{display:block;font-size:12px;font-weight:750;margin-bottom:9px}
+  .field input,.field textarea,.search-input{display:block;width:100%;border:1px solid #aaa;border-radius:0;background:white;color:#111;font-size:13px;padding:12px;outline-offset:2px}
+  .field input{height:45px}
+  .field textarea{min-height:82px;resize:vertical;line-height:1.5}
+  .field input::placeholder,.field textarea::placeholder,.search-input::placeholder{color:#888}
+  .cover-row{display:flex;align-items:center;gap:14px;margin:12px 0 4px}
+  .cover-row .image-x{width:108px;height:108px}
+  .cover-row p{font-size:12px;line-height:1.6;color:var(--gray);margin:0}
+  .flow-footer{border-top:1px solid var(--line);padding:15px 20px 19px;background:white;flex:none}
+  .flow-footer .caption{font-size:11px;color:var(--gray);margin:0 0 9px}
+  .track{border-bottom:1px solid var(--line);padding:12px 0;display:flex;align-items:center;gap:11px;min-height:67px}
+  .track .image-x{width:46px;height:46px}
+  .track-content{flex:1;min-width:0}
+  .track-content strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+  .track-content small{font-size:11px;color:var(--gray)}
+  .track-action{height:34px;min-width:37px;border:1px solid #aaa;background:white;color:#111;font-weight:700;font-size:15px}
+  .track-action.selected{background:#111;color:white;border-color:#111}
+  .feedback{font-size:11px;border:1px solid #999;background:#f7f7f7;padding:10px 12px;margin:12px 0;line-height:1.5}
+  .detail-cover{width:100%;height:183px;margin-bottom:19px}
+  .detail-meta{margin-top:12px;font-size:11px;color:var(--gray)}
+  .detail-actions{display:flex;gap:9px;margin:18px 0 5px}
+  .detail-actions button{flex:1}
+  .edit-track{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .edit-track .track-content{flex:1}
+  .edit-track button{border:1px solid #999;background:white;padding:7px 9px;font-size:11px}
+  .empty-state{border:1px solid var(--line);padding:17px;text-align:center;font-size:12px;color:var(--gray);line-height:1.5}
+  .document-foot{padding:0 24px 25px;font-size:11px;color:var(--gray);max-width:1450px;margin:auto}
+  @media(max-width:700px){.document-head{padding:21px 17px}.document-head h1{font-size:20px}.workspace{padding:20px 14px 26px}.frames{gap:16px}.frame{width:322px;flex-basis:322px}.phone{width:322px;height:718px}}
+  /* Second concept: record-first layout. Both concepts live in this same file. */
+  [hidden]{display:none!important}
+  .variant-switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+  .variant-switch .vtab{background:#fff;color:#111;border:1px solid #aaa;padding:10px 13px;font-size:12px;font-weight:700}
+  .variant-switch .vtab[aria-pressed="true"]{background:#111;color:#fff;border-color:#111}
+  .variant-switch .vnote{font-size:11px;color:#666;margin-left:5px}
+  .b-phone{position:relative}
+  .b-bar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:11px;padding:0 20px;border-bottom:1px solid #ddd}
+  .b-bar strong{font-size:15px}
+  .b-bar .b-actions{margin-left:auto;display:flex;gap:8px}
+  .b-iconbutton{border:1px solid #888;background:#fff;font-size:13px;height:34px;padding:0 10px;font-weight:650}
+  .b-back{background:white;border:0;font-size:24px;line-height:1;padding:0 5px 3px 0;width:26px;height:33px}
+  .b-content{flex:1;min-height:0;overflow:auto;padding:23px 20px 25px}
+  .b-content.b-footer-space{padding-bottom:18px}
+  .b-eyebrow{font-size:10px;font-weight:700;letter-spacing:.08em;color:#666;margin:0 0 7px}
+  .b-title{font-size:24px;line-height:1.3;font-weight:750;letter-spacing:-.045em;margin:0 0 8px}
+  .b-desc{font-size:12px;line-height:1.65;color:#555;margin:0}
+  .b-section{margin-top:27px}
+  .b-section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;gap:10px}
+  .b-section-head h3{font-size:15px;margin:0}
+  .b-link{border:0;background:white;padding:6px 0;text-decoration:underline;font-size:11px;color:#111}
+  .b-square{display:block;aspect-ratio:1/1;width:100%;position:relative;border:1px solid #aaa;background:#f5f5f5;overflow:hidden}
+  .b-square::before,.b-square::after{content:"";position:absolute;left:50%;top:50%;width:145%;height:1px;background:#b6b6b6}
+  .b-square::before{transform:translate(-50%,-50%) rotate(45deg)}
+  .b-square::after{transform:translate(-50%,-50%) rotate(-45deg)}
+  .b-feature{display:flex;gap:14px;padding:13px;border:1px solid #aaa;background:white;align-items:center;width:100%;color:#111;text-align:left}
+  .b-feature .b-square{width:122px;flex:0 0 122px}
+  .b-feature strong{display:block;font-size:16px;margin-bottom:7px;line-height:1.3}
+  .b-feature span{display:block;color:#555;font-size:11px;line-height:1.6}
+  .b-feature p{font-size:12px;line-height:1.55;color:#444;margin:10px 0 0}
+  .b-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
+  .b-card{display:block;text-align:left;padding:0;border:0;background:white;color:#111;min-width:0}
+  .b-card .b-square{margin-bottom:9px}
+  .b-card strong{display:block;font-size:13px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b-card small{display:block;font-size:11px;color:#555;line-height:1.5}
+  .b-card .b-card-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b-bottom{flex:none;background:white;border-top:1px solid #ddd;padding:12px 20px 18px}
+  .b-primary{width:100%;height:45px;background:#111;color:#fff;border:1px solid #111;font-weight:750;font-size:13px}
+  .b-primary:disabled{opacity:.35}
+  .b-plain{height:40px;background:white;color:#111;border:1px solid #888;padding:0 13px;font-size:12px;font-weight:700}
+  .b-bottom small{display:block;color:#666;font-size:11px;margin:0 0 9px}
+  .b-bottom-two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .b-nav{height:58px;flex:0 0 58px;display:flex;border-top:1px solid #ddd}
+  .b-nav button{flex:1;border:0;background:white;font-size:12px;color:#666}
+  .b-nav button[aria-current="page"]{font-weight:750;color:#111;text-decoration:underline;text-underline-offset:5px}
+  .b-field{margin-top:22px}
+  .b-field label{display:block;font-size:12px;font-weight:750;margin-bottom:9px}
+  .b-field input,.b-field textarea{width:100%;background:white;border:1px solid #999;padding:12px;font-size:13px;border-radius:0;color:#111}
+  .b-field input{height:46px}
+  .b-field textarea{height:84px;resize:vertical;line-height:1.5}
+  .b-field input::placeholder,.b-field textarea::placeholder{color:#777}
+  .b-field .helper{font-size:11px;color:#666;margin:8px 0 0;line-height:1.4}
+  .b-cover-pick{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #ddd;margin-top:13px}
+  .b-cover-pick .b-square{width:86px;flex:0 0 86px}
+  .b-cover-pick span{font-size:11px;color:#555;line-height:1.7}
+  .b-search{position:relative;margin:18px 0 9px}
+  .b-search input{border:1px solid #999;width:100%;height:46px;padding:10px 12px;font-size:13px;border-radius:0}
+  .b-result-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#555;margin:22px 0 8px}
+  .b-song{display:flex;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid #ddd;min-height:70px}
+  .b-song .b-square{width:46px;flex:0 0 46px}
+  .b-song .b-song-info{min-width:0;flex:1}
+  .b-song strong{display:block;font-size:12px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b-song small{display:block;font-size:11px;color:#666}
+  .b-song-toggle{width:34px;height:34px;border:1px solid #999;background:white;color:#111;font-weight:750}
+  .b-song-toggle[aria-pressed="true"]{background:#111;color:#fff;border-color:#111}
+  .b-sheetcover{width:184px;margin:5px auto 20px}
+  .b-detail-title{text-align:center;margin:0 0 9px;font-size:24px;line-height:1.3}
+  .b-detail-meta{text-align:center;font-size:11px;color:#666;margin:0}
+  .b-record{border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:16px 0;margin-top:24px}
+  .b-record strong{font-size:12px;display:block;margin-bottom:8px}
+  .b-record p{font-size:13px;line-height:1.6;margin:0}
+  .b-detail-actionrow{display:flex;gap:8px;margin:19px 0 2px}
+  .b-detail-actionrow button{flex:1}
+  .b-edit-item{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ddd;padding:12px 0}
+  .b-edit-item .b-song-info{flex:1;min-width:0}
+  .b-edit-item strong{display:block;font-size:12px;margin-bottom:5px}
+  .b-edit-item small{color:#666;font-size:11px}
+  .b-edit-item button{border:1px solid #aaa;background:white;color:#111;padding:7px 8px;font-size:11px}
+  .b-feedback{font-size:12px;padding:11px;border:1px solid #999;background:#f6f6f6;margin:0 0 18px}
+  .b-empty{padding:20px 10px;text-align:center;border:1px solid #ddd;color:#666;font-size:12px;line-height:1.5}
+  .b-num{font-size:12px;color:#555;margin-left:auto}
+
+
+  /* Revised playlist motif — 3 reference ideas, only primitives and X-marked image areas. */
+  .cd-case{display:block;position:relative;width:100%;aspect-ratio:1;background:#fff;border:2px solid #767676;overflow:hidden}
+  .cd-case::before{content:"";position:absolute;left:7px;top:0;bottom:0;border-left:1px solid #999;z-index:3}
+  .cd-case::after{content:"";position:absolute;left:0;right:0;bottom:7px;border-bottom:1px solid #b6b6b6;z-index:3}
+  .cd-art-x{position:absolute;display:block;top:7px;bottom:8px;left:12px;right:7px;border:1px solid #c7c7c7;background:#f4f4f4;overflow:hidden}
+  .cd-art-x::before,.cd-art-x::after{content:"";position:absolute;width:155%;height:1px;background:#bbb;left:50%;top:50%}
+  .cd-art-x::before{transform:translate(-50%,-50%) rotate(45deg)}
+  .cd-art-x::after{transform:translate(-50%,-50%) rotate(-45deg)}
+  .cd-disc{position:absolute;display:block;width:79%;aspect-ratio:1;border:2px solid #555;border-radius:50%;top:50%;left:54%;transform:translate(-50%,-50%);z-index:2;box-shadow:none;overflow:hidden}
+  .cd-disc::before{content:"";position:absolute;inset:11%;border:1px solid #999;border-radius:50%}
+  .cd-hole{display:block;position:absolute;width:22%;aspect-ratio:1;border:2px solid #444;border-radius:50%;background:white;top:50%;left:50%;transform:translate(-50%,-50%)}
+  .collection-card .cd-case,.b-card .cd-case{margin-bottom:10px}
+  .b-card .cd-case{border-width:2px}
+  .b-card .cd-art-x{background:#f3f3f3}
+  .vinyl-feature{width:100%;display:block;padding:0;text-align:left;color:#111;background:#fff;border:1px solid #aaa}
+  .vinyl-feature-art{display:block;position:relative;height:170px;background:#f4f4f4;overflow:hidden;border-bottom:1px solid #aaa}
+  .vinyl-feature-disc{width:270px;height:270px;position:absolute;left:50%;top:25px;transform:translateX(-50%);border:2px solid #333;border-radius:50%;background:#e7e7e7}
+  .vinyl-feature-disc::before{content:"";position:absolute;inset:18px;border:1px solid #aaa;border-radius:50%}
+  .vinyl-feature-disc::after{content:"";position:absolute;inset:36px;border:1px solid #aaa;border-radius:50%}
+  .vinyl-feature-inner{position:absolute;inset:68px;border:1px solid #888;background:#fff;border-radius:50%}
+  .vinyl-feature-label{position:absolute;inset:18px;border:1px solid #bbb;background:#f4f4f4;border-radius:50%}
+  .vinyl-feature-sleeve{position:absolute;top:22px;right:19px;width:91px;aspect-ratio:1;transform:rotate(8deg);z-index:2}
+  .vinyl-feature-copy{display:flex;flex-direction:column;padding:14px 15px 17px;gap:5px}
+  .vinyl-feature-kicker{font-size:10px;color:#666!important;letter-spacing:.04em}
+  .vinyl-feature-copy strong{display:block;font-size:18px;line-height:1.3;margin:0}
+  .vinyl-feature-meta{font-size:11px;color:#555!important;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vinyl-feature-link{font-size:11px;color:#111!important;text-decoration:underline;margin-top:5px}
+  .b-grid{gap:18px 12px}
+  .record-detail-stage{height:190px;margin:4px 0 20px;position:relative;display:flex;align-items:center;justify-content:center}
+  .record-detail-vinyl{position:absolute;width:181px;height:181px;right:2px;top:3px;border:2px solid #444;border-radius:50%;background:#e8e8e8}
+  .record-detail-vinyl::before,.record-detail-vinyl::after{content:"";position:absolute;border:1px solid #aaa;border-radius:50%}
+  .record-detail-vinyl::before{inset:14px}.record-detail-vinyl::after{inset:28px}
+  .record-detail-label{width:43%;aspect-ratio:1;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:1px solid #999;border-radius:50%}
+  .record-detail-hole{width:24%;aspect-ratio:1;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid #444;border-radius:50%;background:#eee}
+  .record-detail-sleeve{position:absolute;left:14px;top:15px;width:164px;z-index:1}
+  .b-track-number{font-size:12px;font-weight:750;flex:0 0 25px;color:#555;font-variant-numeric:tabular-nums}
+  #b-detail-songs .b-song{min-height:59px;padding:10px 0}
+  #b-detail-songs .b-song strong{font-size:12px}
+  .b-card:focus-visible .cd-case,.collection-card:focus-visible .cd-case{outline:2px solid #111;outline-offset:3px}
+
+
+  /* S02: vertically scrollable record-sleeve collection, grayscale low-fi. */
+  .b-deck-content{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding-bottom:14px}
+  .b-deck-heading{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 4px}
+  .b-deck-heading h3{margin:0;font-size:15px}
+  .b-deck-heading span{font-size:12px;color:#555;font-variant-numeric:tabular-nums}
+  .b-deck-hint{margin:0 0 9px;color:#666;font-size:11px}
+  .b-deck-stage{min-height:214px;flex:1;overflow:hidden;background:#fafafa;border-top:1px solid #d0d0d0;border-bottom:1px solid #d0d0d0}
+  .b-deck-scroll{position:relative;width:100%;height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-color:#aaa #f5f5f5;scrollbar-width:thin;padding:0 8px}
+  .b-deck-spacer{height:14px;pointer-events:none}
+  .b-deck-option{display:block;width:100%;height:96px;position:relative;padding:3px 7px 0;background:transparent;border:0;color:#111;scroll-snap-align:center;opacity:.65;transform:scale(.93);transition:opacity .14s,transform .14s}
+  .b-deck-option.is-active{opacity:1;transform:scale(1)}
+  .b-deck-option:focus-visible{outline:2px solid #111;outline-offset:-2px}
+  .b-deck-album{display:block;position:relative;width:100%;max-width:251px;height:94px;margin:0 auto}
+  .b-deck-face{display:block;position:absolute;top:0;left:0;right:0;height:98px;border:2px solid #555;background:#eee;overflow:hidden;transform:perspective(340px) rotateX(54deg);transform-origin:center bottom}
+  .b-deck-face:before,.b-deck-face:after{content:"";position:absolute;left:50%;top:50%;width:145%;height:1px;background:#aaa}
+  .b-deck-face:before{transform:translate(-50%,-50%) rotate(35deg)}
+  .b-deck-face:after{transform:translate(-50%,-50%) rotate(-35deg)}
+  .b-deck-disc{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:80px;height:80px;border:2px solid #777;border-radius:50%;background:transparent}
+  .b-deck-disc:before{content:"";position:absolute;inset:19px;border:1px solid #999;border-radius:50%}
+  .b-deck-disc:after{content:"";position:absolute;inset:35px;border:1px solid #555;border-radius:50%;background:#eee}
+  .b-deck-spine{display:flex;align-items:center;gap:6px;justify-content:space-between;position:absolute;left:0;right:0;bottom:0;height:26px;padding:0 10px;border:2px solid #555;background:#fff;font-size:12px;white-space:nowrap;overflow:hidden}
+  .b-deck-spine strong{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+  .b-deck-spine small{flex:none;font-size:10px;color:#666}
+  .b-deck-option.is-active .b-deck-spine{background:#111;color:#fff;border-color:#111}
+  .b-deck-option.is-active .b-deck-spine small{color:#eee}
+  .b-deck-selected{padding-top:11px;flex:none}
+  .b-deck-selected-copy{display:flex;flex-direction:column;gap:4px;min-height:62px}
+  .b-deck-selected-label{font-size:10px;color:#666}
+  .b-deck-selected-copy strong{font-size:16px;letter-spacing:-.03em}
+  .b-deck-selected-copy #b-deck-selected-summary{font-size:11px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #b-deck-open{margin-top:10px;min-height:40px}
+  @media(prefers-reduced-motion:reduce){.b-deck-option{transition:none}.b-deck-scroll{scroll-behavior:auto}}
+
+</style>
+</head>
+<body>
+<header class="document-head">
+  <p class="eyebrow">LOW-FI WIREFRAMES · MOBILE · USER FLOW</p>
+  <h1>음악 아카이빙 서비스</h1>
+  <p>서비스 접속 → 내 컬렉션 → 플레이리스트 생성 → 음악 추가 → 상세 확인 → 편집 · 이미지와 곡 정보는 구조 검토를 위한 예시입니다.</p>
+  <div class="variant-switch" role="group" aria-label="와이어프레임 시안 선택">
+    <button class="vtab" type="button" data-variant="a" aria-pressed="false">시안 A · 빠른 생성 중심</button>
+    <button class="vtab" type="button" data-variant="b" aria-pressed="true">시안 B · 컬렉션·기록 중심</button>
+    <span class="vnote">같은 HTML 파일에서 시안을 전환해 비교할 수 있습니다.</span>
+  </div>
+</header>
+<main class="workspace" aria-label="음악 아카이빙 모바일 화면 흐름">
+<div class="frames frames-a" hidden>
+  <section class="frame" id="s01" aria-label="S01 홈">
+    <div class="frame-caption"><strong>S01 · 홈</strong><span>서비스 진입</span></div>
+    <div class="phone">
+      <header class="screen-bar"><strong>음악 아카이브</strong></header>
+      <div class="screen-main">
+        <div class="hero"><h2>좋아하는 음악을<br>모아보세요</h2><p class="subtext">지금의 취향과 기억을 나만의<br>플레이리스트에 남겨보세요.</p><button class="primary" type="button" data-go="s03">+ 새 플레이리스트 만들기</button></div>
+        <div class="section-heading"><h3>최근 플레이리스트</h3><button class="text-link" type="button" data-go="s02">전체 보기</button></div>
+        <div class="recents"><button class="recent" type="button" data-go="s05"><span class="image-x"></span><span><strong class="name-ref">밤 산책</strong><small><span class="count-ref">3</span>곡 · 내 컬렉션</small></span></button><button class="recent" type="button" data-go="s05"><span class="image-x"></span><span><strong>여행의 기억</strong><small>4곡 · 내 컬렉션</small></span></button></div>
+      </div>
+      <nav class="tabbar" aria-label="주요 화면"><button class="tab active" type="button" data-go="s01"><span class="tab-symbol">⌂</span>홈</button><button class="tab" type="button" data-go="s02"><span class="tab-symbol">▦</span>내 컬렉션</button></nav>
+    </div>
+  </section>
+  <section class="frame" id="s02" aria-label="S02 내 컬렉션">
+    <div class="frame-caption"><strong>S02 · 내 컬렉션</strong><span>그리드 탐색</span></div>
+    <div class="phone">
+      <header class="screen-bar"><strong>내 컬렉션</strong><button class="small-button solid bar-right" type="button" data-go="s03">+ 만들기</button></header>
+      <div class="screen-main"><div class="page-head"><div><h2>나의 플레이리스트</h2><p class="subtext">내가 모은 음악을 살펴보세요.</p></div></div>
+        <div class="collection-grid">
+          <button class="collection-card" type="button" data-go="s05"><span class="cd-case" aria-hidden="true"><span class="cd-art-x"></span><span class="cd-disc"><span class="cd-hole"></span></span></span><strong class="name-ref">밤 산책</strong><small><span class="count-ref">3</span>곡</small></button>
+          <button class="collection-card" type="button" data-go="s05"><span class="cd-case" aria-hidden="true"><span class="cd-art-x"></span><span class="cd-disc"><span class="cd-hole"></span></span></span><strong>여행의 기억</strong><small>4곡</small></button>
+          <button class="collection-card" type="button" data-go="s05"><span class="cd-case" aria-hidden="true"><span class="cd-art-x"></span><span class="cd-disc"><span class="cd-hole"></span></span></span><strong>비 오는 날</strong><small>2곡</small></button>
+          <button class="collection-card" type="button" data-go="s05"><span class="cd-case" aria-hidden="true"><span class="cd-art-x"></span><span class="cd-disc"><span class="cd-hole"></span></span></span><strong>주말 오후</strong><small>5곡</small></button>
+        </div>
+      </div>
+      <nav class="tabbar" aria-label="주요 화면"><button class="tab" type="button" data-go="s01"><span class="tab-symbol">⌂</span>홈</button><button class="tab active" type="button" data-go="s02"><span class="tab-symbol">▦</span>내 컬렉션</button></nav>
+    </div>
+  </section>
+  <section class="frame" id="s03" aria-label="S03 플레이리스트 생성">
+    <div class="frame-caption"><strong>S03 · 플레이리스트 생성</strong><span>기본 정보 입력</span></div>
+    <div class="phone">
+      <header class="screen-bar"><button class="back" type="button" data-go="s02" aria-label="내 컬렉션으로 돌아가기">‹</button><strong>플레이리스트 만들기</strong></header>
+      <div class="screen-main with-footer">
+        <h2>새로운 컬렉션</h2><p class="subtext">플레이리스트에 담을 이름과 이야기를 적어보세요.</p>
+        <div class="field"><span class="field-title">대표 커버 <span style="color:#777;font-weight:400">(선택)</span></span><div class="cover-row"><div class="image-x"></div><p>커버는 나중에<br>설정하거나 수정할 수 있어요.</p></div></div>
+        <div class="field"><label for="create-title">플레이리스트 제목 <span aria-hidden="true">*</span></label><input id="create-title" value="밤 산책" maxlength="36" placeholder="예: 밤 산책" required></div>
+        <div class="field"><label for="create-desc">설명 <span style="color:#777;font-weight:400">(선택)</span></label><textarea id="create-desc" rows="3" placeholder="어떤 순간에 듣고 싶은 음악인가요?">하루 끝에 천천히 걷고 싶을 때</textarea></div>
+      </div>
+      <div class="flow-footer"><p class="caption">1. 기본 정보 → 2. 음악 추가</p><button class="primary" id="to-music" type="button" data-go="s04">다음 · 음악 추가하기</button></div>
+    </div>
+  </section>
+  <section class="frame" id="s04" aria-label="S04 음악 검색 및 추가">
+    <div class="frame-caption"><strong>S04 · 음악 검색 및 추가</strong><span>곡 선택</span></div>
+    <div class="phone">
+      <header class="screen-bar"><button class="back" type="button" data-go="s03" aria-label="플레이리스트 만들기로 돌아가기">‹</button><strong>음악 추가</strong></header>
+      <div class="screen-main with-footer"><h2>어떤 곡을 담을까요?</h2><p class="subtext">원하는 곡을 찾아 플레이리스트에 추가하세요.</p>
+        <div class="field"><label for="song-search">음악 검색</label><input id="song-search" class="search-input" type="search" placeholder="곡명 또는 아티스트 검색" autocomplete="off"></div>
+        <div class="section-heading"><h3>검색 결과</h3><span class="subtext" id="search-result-count">4곡</span></div>
+        <div id="search-results">
+          <div class="track" data-song="밤의 온도" data-artist="아티스트 A"><div class="image-x"></div><div class="track-content"><strong>밤의 온도</strong><small>아티스트 A</small></div><button class="track-action" type="button" aria-label="밤의 온도 추가" aria-pressed="false">+</button></div>
+          <div class="track" data-song="새벽 공기" data-artist="아티스트 B"><div class="image-x"></div><div class="track-content"><strong>새벽 공기</strong><small>아티스트 B</small></div><button class="track-action" type="button" aria-label="새벽 공기 추가" aria-pressed="false">+</button></div>
+          <div class="track" data-song="도시의 불빛" data-artist="아티스트 C"><div class="image-x"></div><div class="track-content"><strong>도시의 불빛</strong><small>아티스트 C</small></div><button class="track-action" type="button" aria-label="도시의 불빛 추가" aria-pressed="false">+</button></div>
+          <div class="track" data-song="느린 걸음" data-artist="아티스트 D"><div class="image-x"></div><div class="track-content"><strong>느린 걸음</strong><small>아티스트 D</small></div><button class="track-action" type="button" aria-label="느린 걸음 추가" aria-pressed="false">+</button></div>
+        </div>
+        <p id="no-results" class="empty-state" hidden>검색 결과가 없어요. 다른 곡명이나 아티스트로 검색해 보세요.</p>
+      </div>
+      <div class="flow-footer"><p class="caption">선택한 음악 <strong id="selection-count">0곡</strong></p><button class="primary" id="save-created" type="button" disabled>선택한 곡 추가하고 저장</button></div>
+    </div>
+  </section>
+  <section class="frame" id="s05" aria-label="S05 플레이리스트 상세">
+    <div class="frame-caption"><strong>S05 · 플레이리스트 상세</strong><span>저장 결과 확인</span></div>
+    <div class="phone">
+      <header class="screen-bar"><button class="back" type="button" data-go="s02" aria-label="내 컬렉션으로 돌아가기">‹</button><strong>플레이리스트</strong><button class="small-button bar-right" type="button" data-go="s06">편집</button></header>
+      <div class="screen-main">
+        <div id="saved-feedback" class="feedback" hidden role="status">플레이리스트를 저장했어요.</div>
+        <div class="image-x detail-cover"></div>
+        <h2 class="detail-title-ref">밤 산책</h2><p class="subtext detail-desc-ref">하루 끝에 천천히 걷고 싶을 때</p><p class="detail-meta">수록곡 <span class="count-ref">3</span>곡</p>
+        <div class="detail-actions"><button class="secondary" type="button" data-go="s04">+ 음악 추가</button><button class="secondary" type="button" data-go="s06">플레이리스트 편집</button></div>
+        <div class="section-heading"><h3>수록곡</h3><span class="subtext"><span class="count-ref">3</span>곡</span></div>
+        <div id="detail-tracks"></div>
+      </div>
+    </div>
+  </section>
+  <section class="frame" id="s06" aria-label="S06 플레이리스트 편집">
+    <div class="frame-caption"><strong>S06 · 플레이리스트 편집</strong><span>정보 및 수록곡 수정</span></div>
+    <div class="phone">
+      <header class="screen-bar"><button class="back" type="button" data-go="s05" aria-label="플레이리스트 상세로 돌아가기">‹</button><strong>플레이리스트 편집</strong></header>
+      <div class="screen-main with-footer">
+        <div class="field" style="margin-top:2px"><label for="edit-title">플레이리스트 제목 <span aria-hidden="true">*</span></label><input id="edit-title" value="밤 산책" required></div>
+        <div class="field"><label for="edit-desc">설명 (선택)</label><textarea id="edit-desc">하루 끝에 천천히 걷고 싶을 때</textarea></div>
+        <div class="section-heading"><h3>수록곡 관리</h3><button class="text-link" type="button" data-go="s04">+ 음악 추가</button></div>
+        <div id="edit-tracks"></div>
+      </div>
+      <div class="flow-footer"><p class="caption">변경 내용을 저장하면 내 컬렉션에 반영돼요.</p><button class="primary" type="button" id="save-edit">변경 사항 저장</button></div>
+    </div>
+  </section>
+</div>
+
+<!-- ALT_VARIANT_START -->
+<div class="frames frames-b">
+  <section class="frame" id="b-s01" aria-label="시안 B S01 홈">
+    <div class="frame-caption"><strong>S01 · 홈</strong><span>레코드형 최근 컬렉션</span></div>
+    <div class="phone b-phone">
+      <header class="b-bar"><strong>나의 음악 아카이브</strong></header>
+      <div class="b-content b-footer-space">
+        <p class="b-eyebrow">MY MUSIC ARCHIVE</p>
+        <h2 class="b-title">내가 좋아했던 음악을<br>기록해요</h2>
+        <p class="b-desc">모아둔 음악과 그때의 기억을 다시 만나보세요.</p>
+        <div class="b-section"><div class="b-section-head"><h3>최근에 담은 컬렉션</h3><button class="b-link" type="button" data-bgo="b-s02">전체 보기</button></div>
+          <button class="vinyl-feature" type="button" data-bgo="b-s05" aria-label="최근 컬렉션 밤 산책 상세 보기">
+            <span class="vinyl-feature-art" aria-hidden="true">
+              <span class="vinyl-feature-disc"><span class="vinyl-feature-inner"><span class="vinyl-feature-label"></span></span></span>
+              <span class="vinyl-feature-sleeve"><span class="cd-case" aria-hidden="true"><span class="cd-art-x"></span><span class="cd-disc"><span class="cd-hole"></span></span></span></span>
+            </span>
+            <span class="vinyl-feature-copy"><span class="vinyl-feature-kicker">최근 플레이리스트</span><strong class="b-name">밤 산책</strong><span class="vinyl-feature-meta"><span class="b-count">3곡</span> · <span class="b-summary">하루 끝에 천천히 걷고 싶을 때</span></span><span class="vinyl-feature-link">컬렉션 보기 〉</span></span>
+          </button>
+        </div>
+        <div class="b-section"><div class="b-section-head"><h3>나의 플레이리스트</h3></div><div class="b-grid">
+          <button class="b-card" type="button" data-bgo="b-s05"><span class="cd-case" aria-hidden="true"><span class="cd-art-x"></span><span class="cd-disc"><span class="cd-hole"></span></span></span><strong class="b-name">밤 산책</strong><small class="b-count">3곡</small></button>
+          <button class="b-card" type="button" data-bgo="b-s05"><span class="cd-case" aria-hidden="true"><span class="cd-art-x"></span><span class="cd-disc"><span class="cd-hole"></span></span></span><strong>여행의 기억</strong><small>4곡</small></button>
+        </div></div>
+      </div>
+      <div class="b-bottom"><button class="b-primary" type="button" data-bgo="b-s03">+ 새 플레이리스트 만들기</button></div>
+      <nav class="b-nav" aria-label="시안 B 주요 화면"><button aria-current="page" type="button" data-bgo="b-s01">홈</button><button type="button" data-bgo="b-s02">내 컬렉션</button></nav>
+    </div>
+  </section>
+  <section class="frame" id="b-s02" aria-label="시안 B S02 내 컬렉션">
+    <div class="frame-caption"><strong>S02 · 내 컬렉션</strong><span>스크롤하는 음반 컬렉션</span></div>
+    <div class="phone b-phone">
+      <header class="b-bar"><strong>내 컬렉션</strong><div class="b-actions"><button class="b-iconbutton" type="button" data-bgo="b-s03">+ 만들기</button></div></header>
+      <div class="b-content b-deck-content">
+        <p class="b-eyebrow">MY COLLECTION</p>
+        <h2 class="b-title">내가 모은 음악</h2>
+        <p class="b-desc">음반을 넘겨 보듯, 플레이리스트를 살펴보세요.</p>
+        <div class="b-deck-heading"><h3>플레이리스트</h3><span id="b-deck-position">1 / 4</span></div>
+        <p class="b-deck-hint">↕ 위아래로 스크롤해 골라보세요.</p>
+        <div class="b-deck-stage">
+          <div id="b-deck-scroll" class="b-deck-scroll" tabindex="0" role="listbox" aria-label="저장한 플레이리스트, 위아래로 스크롤하여 선택">
+          </div>
+        </div>
+        <div class="b-deck-selected" aria-live="polite">
+          <div class="b-deck-selected-copy">
+            <span class="b-deck-selected-label">선택한 플레이리스트</span>
+            <strong id="b-deck-selected-name">밤 산책</strong>
+            <span id="b-deck-selected-summary">3곡 · 하루 끝에 천천히 걷고 싶을 때</span>
+          </div>
+          <button class="b-primary" type="button" id="b-deck-open">이 플레이리스트 보기</button>
+        </div>
+      </div>
+      <nav class="b-nav" aria-label="시안 B 주요 화면"><button type="button" data-bgo="b-s01">홈</button><button aria-current="page" type="button" data-bgo="b-s02">내 컬렉션</button></nav>
+    </div>
+  </section>
+  <section class="frame" id="b-s03" aria-label="시안 B S03 플레이리스트 생성">
+    <div class="frame-caption"><strong>S03 · 플레이리스트 생성</strong><span>이름과 기록 먼저</span></div>
+    <div class="phone b-phone">
+      <header class="b-bar"><button class="b-back" type="button" data-bgo="b-s02" aria-label="돌아가기">‹</button><strong>플레이리스트 만들기</strong><span class="b-num">1 / 2</span></header>
+      <div class="b-content b-footer-space">
+        <p class="b-eyebrow">NEW COLLECTION</p><h2 class="b-title">어떤 음악을<br>모아볼까요?</h2>
+        <p class="b-desc">나만의 음악과 그 순간의 기억을 남겨보세요.</p>
+        <div class="b-field"><label for="b-create-title">플레이리스트 이름 *</label><input id="b-create-title" type="text" maxlength="36" placeholder="예: 밤 산책" value="밤 산책" required></div>
+        <div class="b-field"><label for="b-create-desc">나의 기록 <span style="font-weight:400;color:#666">(선택)</span></label><textarea id="b-create-desc" placeholder="어떤 순간에 듣고 싶은 음악인가요?">하루 끝에 천천히 걷고 싶을 때</textarea><p class="helper">이 기록은 플레이리스트 상세에서 함께 볼 수 있어요.</p></div>
+        <div class="b-field"><label>대표 커버 <span style="font-weight:400;color:#666">(선택)</span></label><div class="b-cover-pick"><div class="b-square"></div><span>대표 이미지는<br>나중에 설정할 수 있어요.</span></div></div>
+      </div>
+      <div class="b-bottom"><small>다음 단계: 음악 선택</small><button class="b-primary" type="button" id="b-to-add">음악 고르기 →</button></div>
+    </div>
+  </section>
+  <section class="frame" id="b-s04" aria-label="시안 B S04 음악 검색 및 추가">
+    <div class="frame-caption"><strong>S04 · 음악 검색 및 추가</strong><span>목록에서 바로 선택</span></div>
+    <div class="phone b-phone">
+      <header class="b-bar"><button class="b-back" type="button" data-bgo="b-s03" aria-label="돌아가기">‹</button><strong>음악 고르기</strong><span class="b-num">2 / 2</span></header>
+      <div class="b-content b-footer-space"><h2 class="b-title">함께 담을 음악</h2><p class="b-desc">곡명이나 아티스트를 검색해 추가하세요.</p>
+        <div class="b-search"><input id="b-search-input" type="search" placeholder="곡명 또는 아티스트 검색" aria-label="음악 검색" autocomplete="off"></div>
+        <div class="b-result-meta"><strong>검색 결과</strong><span id="b-result-count">4곡</span></div>
+        <div id="b-search-results">
+          <div class="b-song" data-song="밤의 온도" data-artist="아티스트 A"><div class="b-square"></div><div class="b-song-info"><strong>밤의 온도</strong><small>아티스트 A</small></div><button class="b-song-toggle" type="button" aria-label="밤의 온도 선택" aria-pressed="false">+</button></div>
+          <div class="b-song" data-song="새벽 공기" data-artist="아티스트 B"><div class="b-square"></div><div class="b-song-info"><strong>새벽 공기</strong><small>아티스트 B</small></div><button class="b-song-toggle" type="button" aria-label="새벽 공기 선택" aria-pressed="false">+</button></div>
+          <div class="b-song" data-song="도시의 불빛" data-artist="아티스트 C"><div class="b-square"></div><div class="b-song-info"><strong>도시의 불빛</strong><small>아티스트 C</small></div><button class="b-song-toggle" type="button" aria-label="도시의 불빛 선택" aria-pressed="false">+</button></div>
+          <div class="b-song" data-song="느린 걸음" data-artist="아티스트 D"><div class="b-square"></div><div class="b-song-info"><strong>느린 걸음</strong><small>아티스트 D</small></div><button class="b-song-toggle" type="button" aria-label="느린 걸음 선택" aria-pressed="false">+</button></div>
+        </div>
+        <p id="b-no-results" class="b-empty" hidden>검색 결과가 없어요.<br>다른 곡명이나 아티스트를 입력해 보세요.</p>
+      </div>
+      <div class="b-bottom"><small>선택한 음악 <strong id="b-selected-count">0곡</strong></small><button class="b-primary" type="button" id="b-save-new" disabled>선택한 곡 담고 저장하기</button></div>
+    </div>
+  </section>
+  <section class="frame" id="b-s05" aria-label="시안 B S05 플레이리스트 상세">
+    <div class="frame-caption"><strong>S05 · 플레이리스트 상세</strong><span>레코드 + 번호형 수록곡</span></div>
+    <div class="phone b-phone">
+      <header class="b-bar"><button class="b-back" type="button" data-bgo="b-s02" aria-label="돌아가기">‹</button><strong>내 플레이리스트</strong><div class="b-actions"><button class="b-iconbutton" type="button" data-bgo="b-s06">편집</button></div></header>
+      <div class="b-content">
+        <div class="b-feedback" id="b-feedback" hidden role="status">플레이리스트를 저장했어요.</div>
+        <div class="record-detail-stage" aria-label="음반 형태의 플레이리스트 커버 자리 표시자">
+          <div class="record-detail-vinyl" aria-hidden="true"><div class="record-detail-label"><div class="record-detail-hole"></div></div></div>
+          <div class="record-detail-sleeve"><span class="cd-case" aria-hidden="true"><span class="cd-art-x"></span><span class="cd-disc"><span class="cd-hole"></span></span></span></div>
+        </div>
+        <h2 class="b-detail-title b-name">밤 산책</h2><p class="b-detail-meta b-count">3곡</p>
+        <div class="b-record"><strong>나의 기록</strong><p class="b-summary">하루 끝에 천천히 걷고 싶을 때</p></div>
+        <div class="b-detail-actionrow"><button class="b-plain" type="button" data-bgo="b-s04">+ 음악 추가</button><button class="b-plain" type="button" data-bgo="b-s06">플레이리스트 편집</button></div>
+        <div class="b-section"><div class="b-section-head"><h3>수록곡</h3><span class="b-desc b-count">3곡</span></div><div id="b-detail-songs"></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="frame" id="b-s06" aria-label="시안 B S06 플레이리스트 편집">
+    <div class="frame-caption"><strong>S06 · 플레이리스트 편집</strong><span>정보와 곡 순서 관리</span></div>
+    <div class="phone b-phone">
+      <header class="b-bar"><button class="b-back" type="button" data-bgo="b-s05" aria-label="돌아가기">‹</button><strong>플레이리스트 편집</strong></header>
+      <div class="b-content b-footer-space">
+        <h2 class="b-title">컬렉션 수정</h2><p class="b-desc">이름과 기록, 수록곡을 정리할 수 있어요.</p>
+        <div class="b-field"><label for="b-edit-title">플레이리스트 이름 *</label><input id="b-edit-title" type="text" value="밤 산책" required></div>
+        <div class="b-field"><label for="b-edit-desc">나의 기록 (선택)</label><textarea id="b-edit-desc">하루 끝에 천천히 걷고 싶을 때</textarea></div>
+        <div class="b-section"><div class="b-section-head"><h3>수록곡 관리</h3><button class="b-link" type="button" data-bgo="b-s04">+ 음악 추가</button></div><div id="b-edit-songs"></div></div>
+      </div>
+      <div class="b-bottom"><small>변경 내용은 내 컬렉션에 반영돼요.</small><button class="b-primary" type="button" id="b-save-edit">변경 사항 저장</button></div>
+    </div>
+  </section>
+</div>
+<!-- ALT_VARIANT_END -->
+</main>
+<footer class="document-foot">※ 화면 구조 및 UX 흐름 검증용 Low-fi 시안입니다. 음원명·아티스트명은 예시이며, 실제 음원 재생 기능은 포함하지 않습니다.</footer>
+<script>
+(function(){
+  const $=(s,context=document)=>context.querySelector(s), $$=(s,context=document)=>Array.from(context.querySelectorAll(s));
+  const draft={title:'밤 산책',desc:'하루 끝에 천천히 걷고 싶을 때',songs:[{name:'밤의 온도',artist:'아티스트 A'},{name:'새벽 공기',artist:'아티스트 B'},{name:'도시의 불빛',artist:'아티스트 C'}]};
+  const selected=new Set();
+  function go(id){const target=document.getElementById(id);if(target){target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});}}
+  $$('[data-go]').forEach(el=>el.addEventListener('click',()=>{if(el.id==='to-music'){if(!$('#create-title').value.trim()){$('#create-title').focus();return;}draft.title=$('#create-title').value.trim();draft.desc=$('#create-desc').value.trim();}if(el.dataset.go==='s06'){ $('#edit-title').value=draft.title;$('#edit-desc').value=draft.desc;renderEdit();}if(el.dataset.go==='s04'){selected.clear();$$('.track-action').forEach(b=>{b.classList.remove('selected');b.textContent='+';b.setAttribute('aria-pressed','false')});updateSelection();}go(el.dataset.go)}));
+  function renderTrack(item,editable){const row=document.createElement('div');row.className=editable?'edit-track':'track';if(!editable){const cover=document.createElement('div');cover.className='image-x';row.append(cover);}const info=document.createElement('div');info.className='track-content';const name=document.createElement('strong');name.textContent=item.name;const artist=document.createElement('small');artist.textContent=item.artist;info.append(name,artist);row.append(info);if(editable){const remove=document.createElement('button');remove.type='button';remove.textContent='삭제';remove.setAttribute('aria-label',item.name+' 삭제');remove.addEventListener('click',()=>{draft.songs=draft.songs.filter(s=>s.name!==item.name);renderEdit();});row.append(remove);}return row;}
+  function renderDetail(){ $$('.name-ref').forEach(el=>el.textContent=draft.title);$$('.detail-title-ref').forEach(el=>el.textContent=draft.title);$$('.detail-desc-ref').forEach(el=>el.textContent=draft.desc||'설명이 없습니다.');$$('.count-ref').forEach(el=>el.textContent=draft.songs.length);const list=$('#detail-tracks');list.replaceChildren(...draft.songs.map(s=>renderTrack(s,false)));if(!draft.songs.length){const empty=document.createElement('p');empty.className='empty-state';empty.textContent='아직 음악이 없어요. 음악을 추가해 보세요.';list.append(empty);}}
+  function renderEdit(){const list=$('#edit-tracks');list.replaceChildren(...draft.songs.map(s=>renderTrack(s,true)));if(!draft.songs.length){const empty=document.createElement('p');empty.className='empty-state';empty.textContent='수록곡이 없어요. 음악을 추가해 보세요.';list.append(empty);}}
+  function updateSelection(){ $('#selection-count').textContent=selected.size+'곡';$('#save-created').disabled=selected.size===0;}
+  $$('.track-action').forEach(button=>button.addEventListener('click',()=>{const row=button.closest('.track'),name=row.dataset.song;if(selected.has(name))selected.delete(name);else selected.add(name);const on=selected.has(name);button.textContent=on?'✓':'+';button.classList.toggle('selected',on);button.setAttribute('aria-pressed',String(on));updateSelection();}));
+  $('#song-search').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ko');let count=0;$$('#search-results .track').forEach(row=>{const match=(row.dataset.song+' '+row.dataset.artist).toLocaleLowerCase('ko').includes(q);row.hidden=!match;if(match)count++;});$('#search-result-count').textContent=count+'곡';$('#no-results').hidden=count!==0;});
+  $('#save-created').addEventListener('click',()=>{const all=$$('#search-results .track');const additions=all.filter(row=>selected.has(row.dataset.song)).map(row=>({name:row.dataset.song,artist:row.dataset.artist}));if(!additions.length)return;draft.songs=additions;renderDetail();$('#saved-feedback').textContent='플레이리스트를 저장했어요.';$('#saved-feedback').hidden=false;go('s05');});
+  $('#save-edit').addEventListener('click',()=>{const title=$('#edit-title').value.trim();if(!title){$('#edit-title').focus();return;}draft.title=title;draft.desc=$('#edit-desc').value.trim();renderDetail();$('#saved-feedback').textContent='변경 사항을 저장했어요.';$('#saved-feedback').hidden=false;go('s05');});
+  renderDetail();renderEdit();updateSelection();
+})();
+</script>
+
+<script>
+(function(){
+ const $=(sel,base=document)=>base.querySelector(sel),$$=(sel,base=document)=>Array.from(base.querySelectorAll(sel));
+ const library=[
+  {id:'night',title:'밤 산책',desc:'하루 끝에 천천히 걷고 싶을 때',songs:[{name:'밤의 온도',artist:'아티스트 A'},{name:'새벽 공기',artist:'아티스트 B'},{name:'도시의 불빛',artist:'아티스트 C'}]},
+  {id:'travel',title:'여행의 기억',desc:'오래 기억하고 싶은 풍경',songs:[{name:'여행의 시작',artist:'아티스트 A'},{name:'낯선 거리',artist:'아티스트 B'},{name:'창밖의 풍경',artist:'아티스트 C'},{name:'돌아가는 길',artist:'아티스트 D'}]},
+  {id:'rain',title:'비 오는 오후',desc:'잠시 쉬어가는 시간',songs:[{name:'창가에서',artist:'아티스트 A'},{name:'빗소리',artist:'아티스트 B'},{name:'느린 오후',artist:'아티스트 C'},{name:'작은 쉼표',artist:'아티스트 D'},{name:'오늘의 기록',artist:'아티스트 E'}]},
+  {id:'weekend',title:'느린 주말',desc:'여유롭게 시작하는 하루',songs:[{name:'늦은 아침',artist:'아티스트 A'},{name:'주말의 온도',artist:'아티스트 B'},{name:'햇살',artist:'아티스트 C'},{name:'느긋한 산책',artist:'아티스트 D'},{name:'잠깐의 휴식',artist:'아티스트 E'},{name:'저녁의 끝',artist:'아티스트 F'}]}
+ ];
+ let state=library[0],deckSelected=state,mode='add',pending=null;
+ const selection=new Set();
+ function move(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});}
+ function switchView(which){$('.frames-a').hidden=which!=='a';$('.frames-b').hidden=which!=='b';$$('[data-variant]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.variant===which)));}
+ $$('[data-variant]').forEach(btn=>btn.addEventListener('click',()=>switchView(btn.dataset.variant)));
+ function renderRow(song,edit,index){const row=document.createElement('div');row.className=edit?'b-edit-item':'b-song';if(!edit){const num=document.createElement('span');num.className='b-track-number';num.textContent=String(index+1).padStart(2,'0');row.append(num);}const info=document.createElement('div');info.className='b-song-info';const name=document.createElement('strong');name.textContent=song.name;const artist=document.createElement('small');artist.textContent=song.artist;info.append(name,artist);row.append(info);if(edit){const up=document.createElement('button');up.textContent='↑';up.type='button';up.setAttribute('aria-label',song.name+' 위로 이동');up.disabled=index===0;up.addEventListener('click',()=>{[state.songs[index-1],state.songs[index]]=[state.songs[index],state.songs[index-1]];renderData();});const down=document.createElement('button');down.textContent='↓';down.type='button';down.setAttribute('aria-label',song.name+' 아래로 이동');down.disabled=index===state.songs.length-1;down.addEventListener('click',()=>{[state.songs[index+1],state.songs[index]]=[state.songs[index],state.songs[index+1]];renderData();});const del=document.createElement('button');del.textContent='삭제';del.type='button';del.setAttribute('aria-label',song.name+' 삭제');del.addEventListener('click',()=>{state.songs.splice(index,1);renderData();});row.append(up,down,del);}return row;}
+ function renderData(){
+  const first=library[0];
+  $$('#b-s01 .b-name').forEach(el=>el.textContent=first.title);
+  $$('#b-s01 .b-count').forEach(el=>el.textContent=first.songs.length+'곡');
+  $$('#b-s01 .b-summary').forEach(el=>el.textContent=first.desc||'아직 기록이 없어요.');
+  $$('#b-s05 .b-name').forEach(el=>el.textContent=state.title);
+  $$('#b-s05 .b-count').forEach(el=>el.textContent=state.songs.length+'곡');
+  $$('#b-s05 .b-summary').forEach(el=>el.textContent=state.desc||'아직 기록이 없어요.');
+  const detail=$('#b-detail-songs'),edit=$('#b-edit-songs');
+  detail.replaceChildren(...state.songs.map((s,i)=>renderRow(s,false,i)));
+  edit.replaceChildren(...state.songs.map((s,i)=>renderRow(s,true,i)));
+  if(!state.songs.length){[detail,edit].forEach(list=>{const empty=document.createElement('p');empty.className='b-empty';empty.textContent='아직 담은 음악이 없어요. 음악을 추가해 보세요.';list.append(empty);});}
+  updateDeckPreview();
+ }
+ function syncEdit(){$('#b-edit-title').value=state.title;$('#b-edit-desc').value=state.desc;renderData();}
+ function resetSelection(){selection.clear();$$('#b-search-results .b-song-toggle').forEach(btn=>{btn.setAttribute('aria-pressed','false');btn.textContent='+';});showSelection();}
+ function showSelection(){$('#b-selected-count').textContent=selection.size+'곡';$('#b-save-new').disabled=selection.size===0;}
+ const deck=$('#b-deck-scroll');let scrollRAF=0;
+ function updateDeckPreview(){
+  if(!deckSelected || !library.includes(deckSelected))deckSelected=library[0];
+  $('#b-deck-selected-name').textContent=deckSelected.title;
+  $('#b-deck-selected-summary').textContent=deckSelected.songs.length+'곡 · '+(deckSelected.desc||'아직 기록이 없어요.');
+  $('#b-deck-position').textContent=(library.indexOf(deckSelected)+1)+' / '+library.length;
+  $$('.b-deck-option',deck).forEach(btn=>{const on=btn.dataset.albumId===deckSelected.id;btn.classList.toggle('is-active',on);btn.setAttribute('aria-selected',String(on));});
+ }
+ function centerDeck(album,behavior='smooth'){
+  const btn=$('.b-deck-option[data-album-id="'+album.id+'"]',deck);
+  if(!btn)return;
+  deck.scrollTo({top:btn.offsetTop-(deck.clientHeight-btn.clientHeight)/2,behavior});
+ }
+ function selectDeck(album,center=false){deckSelected=album;updateDeckPreview();if(center)centerDeck(album);}
+ function renderDeck(){
+  deck.replaceChildren();
+  const top=document.createElement('div');top.className='b-deck-spacer';top.setAttribute('aria-hidden','true');deck.append(top);
+  library.forEach((album,index)=>{
+   const btn=document.createElement('button');btn.type='button';btn.className='b-deck-option';btn.setAttribute('role','option');btn.dataset.albumId=album.id;
+   btn.setAttribute('aria-label',album.title+', '+album.songs.length+'곡, 선택');
+   const albumEl=document.createElement('span');albumEl.className='b-deck-album';
+   const face=document.createElement('span');face.className='b-deck-face';face.setAttribute('aria-hidden','true');
+   const disc=document.createElement('span');disc.className='b-deck-disc';face.append(disc);
+   const spine=document.createElement('span');spine.className='b-deck-spine';const name=document.createElement('strong');name.textContent=album.title;const count=document.createElement('small');count.textContent=album.songs.length+'곡';spine.append(name,count);
+   albumEl.append(face,spine);btn.append(albumEl);
+   btn.addEventListener('click',()=>selectDeck(album,true));deck.append(btn);
+  });
+  const bottom=document.createElement('div');bottom.className='b-deck-spacer';bottom.setAttribute('aria-hidden','true');deck.append(bottom);
+  updateDeckPreview();
+  requestAnimationFrame(()=>centerDeck(deckSelected,'instant'));
+ }
+ function onDeckScroll(){
+  if(scrollRAF)cancelAnimationFrame(scrollRAF);
+  scrollRAF=requestAnimationFrame(()=>{
+   const center=deck.scrollTop+deck.clientHeight/2;let nearest=null,best=Infinity;
+   $$('.b-deck-option',deck).forEach(btn=>{const d=Math.abs((btn.offsetTop+btn.offsetHeight/2)-center);if(d<best){best=d;nearest=btn;}});
+   const album=library.find(a=>a.id===nearest?.dataset.albumId);
+   if(album)selectDeck(album,false);
+  });
+ }
+ deck.addEventListener('scroll',onDeckScroll,{passive:true});
+ $('#b-deck-open').addEventListener('click',()=>{state=deckSelected;renderData();move('b-s05');});
+ $$('[data-bgo]').forEach(btn=>btn.addEventListener('click',()=>{
+  const destination=btn.dataset.bgo;
+  if(destination==='b-s03')mode='create';
+  if(destination==='b-s04'){if(mode!=='create')mode='add';resetSelection();}
+  if(destination==='b-s05' && btn.closest('#b-s01')){state=library[btn.classList.contains('vinyl-feature')?0:(Array.from(btn.parentElement.children).indexOf(btn)===1?1:0)]||library[0];renderData();}
+  if(destination==='b-s06')syncEdit();
+  if(destination==='b-s02'){renderDeck();}
+  move(destination);
+ }));
+ $('#b-to-add').addEventListener('click',()=>{const title=$('#b-create-title').value.trim();if(!title){$('#b-create-title').focus();return;}pending={title,desc:$('#b-create-desc').value.trim()};mode='create';resetSelection();move('b-s04');});
+ $$('#b-search-results .b-song-toggle').forEach(btn=>btn.addEventListener('click',()=>{const row=btn.closest('.b-song'),song=row.dataset.song;if(selection.has(song))selection.delete(song);else selection.add(song);const on=selection.has(song);btn.textContent=on?'✓':'+';btn.setAttribute('aria-pressed',String(on));showSelection();}));
+ $('#b-search-input').addEventListener('input',event=>{const q=event.target.value.trim().toLowerCase();let count=0;$$('#b-search-results .b-song').forEach(el=>{const match=(el.dataset.song+' '+el.dataset.artist).toLowerCase().includes(q);el.hidden=!match;if(match)count++;});$('#b-result-count').textContent=count+'곡';$('#b-no-results').hidden=count>0;});
+ $('#b-save-new').addEventListener('click',()=>{
+  const entries=$$('#b-search-results .b-song').filter(el=>selection.has(el.dataset.song)).map(el=>({name:el.dataset.song,artist:el.dataset.artist}));if(!entries.length)return;
+  if(mode==='create' && pending){state={id:'playlist-'+Date.now(),title:pending.title,desc:pending.desc,songs:entries};library.unshift(state);deckSelected=state;pending=null;}
+  else{const existing=state.songs;state.songs=[...existing,...entries.filter(it=>!existing.some(x=>x.name===it.name))];}
+  renderDeck();renderData();$('#b-feedback').hidden=false;$('#b-feedback').textContent='선택한 음악을 플레이리스트에 담았어요.';mode='add';move('b-s05');
+ });
+ $('#b-save-edit').addEventListener('click',()=>{const title=$('#b-edit-title').value.trim();if(!title){$('#b-edit-title').focus();return;}state.title=title;state.desc=$('#b-edit-desc').value.trim();renderDeck();renderData();$('#b-feedback').hidden=false;$('#b-feedback').textContent='변경 사항을 저장했어요.';move('b-s05');});
+ renderDeck();renderData();showSelection();switchView('b');
+})();
+</script>
+</body>
+</html>
